@@ -3,11 +3,11 @@
 Le tableur expose un petit script (Apps Script, voir docs/registre-cartes-cadeaux.gs)
 publié comme application web. On lui envoie chaque vente et chaque utilisation.
 
-Réglages (.env) :
+Réglage (.env) :
     GIFTCARD_SHEET_WEBHOOK_URL  adresse de l'application web du script
-    GIFTCARD_SHEET_SECRET       même mot secret que dans le script
+    (adresse longue et impossible à deviner : elle tient lieu de clé, ne la diffusez pas)
 
-Sans ces réglages, rien n'est envoyé. Un échec n'empêche jamais la vente :
+Sans ce réglage, rien n'est envoyé. Un échec n'empêche jamais la vente :
 il est seulement journalisé, et la carte reste dans l'administration du site.
 """
 import os
@@ -20,12 +20,10 @@ logger = logging.getLogger(__name__)
 
 async def push(event: str, card: dict) -> None:
     url = os.environ.get("GIFTCARD_SHEET_WEBHOOK_URL", "").strip()
-    secret = os.environ.get("GIFTCARD_SHEET_SECRET", "").strip()
-    if not url or not secret:
+    if not url:
         return
     carte, _, suite = (card.get("coffret_name") or "").partition(" — ")
     payload = {
-        "secret": secret,
         "event": event,  # "sale" ou "redeemed"
         "code": card.get("code"),
         "purchased_at": card.get("purchased_at"),
