@@ -8,9 +8,9 @@
  * Mise en place : voir docs/registre-cartes-cadeaux.md
  */
 
-// Mot secret partagé avec le site (réglage GIFTCARD_SHEET_SECRET dans Emergent).
-// Remplacez-le par une longue suite de lettres et chiffres, la même des deux côtés.
-const SECRET = 'A_REMPLACER_PAR_UN_MOT_SECRET';
+// Identifiant du tableur (dans son adresse, entre /d/ et /edit).
+const SHEET_ID = ''; // à remplir : identifiant de votre tableur
+const book = () => (SHEET_ID ? SpreadsheetApp.openById(SHEET_ID) : SpreadsheetApp.getActive());
 
 const HEADERS = [
   "Date d'achat", 'Code', 'Carte', 'Suite', 'Montant (€)',
@@ -21,7 +21,7 @@ const COL = { code: 2, used: 13, status: 14, canal: 15 };
 
 /** À lancer une seule fois : crée les onglets, les en-têtes et les calculs. */
 function setup() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = book();
   const sh = ss.getSheetByName('Cartes') || ss.insertSheet('Cartes');
   sh.getRange(1, 1, 1, HEADERS.length).setValues([HEADERS]).setFontWeight('bold').setBackground('#f5f1ea');
   sh.setFrozenRows(1);
@@ -61,8 +61,7 @@ function doPost(e) {
   lock.waitLock(20000);
   try {
     const data = JSON.parse(e.postData.contents || '{}');
-    if (data.secret !== SECRET) return reply({ ok: false, error: 'secret' });
-    const sh = SpreadsheetApp.getActive().getSheetByName('Cartes');
+    const sh = book().getSheetByName('Cartes');
     if (!sh) return reply({ ok: false, error: 'setup' });
     const row = findRow(sh, data.code);
 
@@ -71,7 +70,8 @@ function doPost(e) {
       const r = sh.getLastRow() + 1;
       sh.getRange(r, 1, 1, 13).setValues([[
         toDate(data.purchased_at), data.code, data.carte, data.suite, Number(data.amount) || 0,
-        data.first_name, data.last_name, data.email, data.phone, data.recipient, data.message,
+        data.first_name, data.last_name, data.email, "'" + (data.phone || ''),  // apostrophe : garde le 0 initial du numéro
+        data.recipient, data.message,
         toDate(data.expires_at), '',
       ]]);
       sh.getRange(r, COL.canal).setValue('Site');

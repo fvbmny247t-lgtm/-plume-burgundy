@@ -10,19 +10,17 @@ donne les montants pour la comptabilité.
 1. **Créer le tableur** : sur Google Drive, Nouveau → Google Sheets. Nommez-le par exemple
    « Registre cartes cadeaux Plume Suites ».
 2. **Ajouter le script** : dans le tableur, menu Extensions → Apps Script. Effacez le contenu
-   proposé, collez tout le fichier `registre-cartes-cadeaux.gs`, puis enregistrez.
-3. **Choisir le mot secret** : à la ligne `const SECRET = '...'`, remplacez le texte par une
-   longue suite de lettres et chiffres (au moins 30), puis enregistrez. Gardez-la : elle servira à l'étape 6.
-4. **Préparer le tableur** : en haut, choisissez la fonction `setup` puis cliquez sur Exécuter.
+   proposé, collez tout le fichier `registre-cartes-cadeaux.gs`, indiquez l'identifiant du tableur
+   à la ligne `const SHEET_ID` (dans l'adresse du tableur, entre `/d/` et `/edit`), puis enregistrez.
+3. **Préparer le tableur** : en haut, choisissez la fonction `setup` puis cliquez sur Exécuter.
    Google demande d'autoriser le script sur votre compte : acceptez.
    Les onglets « Cartes » et « Synthèse » apparaissent.
-5. **Publier le script** : bouton Déployer → Nouveau déploiement → type « Application web ».
+4. **Publier le script** : bouton Déployer → Nouveau déploiement → type « Application web ».
    Exécuter en tant que : *moi*. Qui a accès : *tout le monde*. Déployer, puis copiez l'URL
    de l'application web (elle finit par `/exec`).
-   Le mot secret empêche quiconque d'écrire dans le tableur sans le connaître.
-6. **Relier le site** : dans les réglages (variables d'environnement) du site sur Emergent, ajoutez :
-   - `GIFTCARD_SHEET_WEBHOOK_URL` = l'URL copiée à l'étape 5
-   - `GIFTCARD_SHEET_SECRET` = le mot secret de l'étape 3
+   Cette adresse est longue et impossible à deviner : elle sert de clé. Ne la diffusez pas.
+5. **Relier le site** : dans les réglages (variables d'environnement) du site sur Emergent, ajoutez :
+   - `GIFTCARD_SHEET_WEBHOOK_URL` = l'URL copiée à l'étape 4
 
    Puis redéployez le site.
 
@@ -45,3 +43,11 @@ est à voir avec votre expert-comptable.
 
 Si le tableur est injoignable, la vente n'est pas bloquée : la carte reste visible dans
 l'administration du site (onglet « Vendues ») et vous recevez quand même l'email d'alerte.
+
+## Registre en place (Plume Suites)
+
+- Tableur : « Registre cartes cadeaux Plume Suites », sur le compte hello@plumesuites.fr.
+- Script : projet Apps Script « Registre cartes cadeaux », publié en application web
+  (exécuté en tant que hello@plumesuites.fr). Après toute modification du script :
+  Déployer → Gérer les déploiements → modifier → Version : Nouvelle version → Déployer
+  (l'adresse ne change pas).
